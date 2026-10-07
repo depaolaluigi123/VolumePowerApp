@@ -2,23 +2,24 @@
 
 **Is your phone's power button broken?** It happens more often than you might think: after years of use, a drop, or simple wear, the Power key can stop responding. A repair at a service center often costs as much as a used phone, and in the meantime you're left with a device that's still perfectly usable but with no convenient way to lock the screen or wake it up.
 
-**Volume Power App** offers a software solution: it remaps the **Volume up** key so it does the Power button's job:
+**Volume Power App** offers a software solution: it remaps the **Volume up** or **Volume down** key (you choose in the app) so it does the Power button's job:
 - Screen on → locks the phone;
 - Screen off → wakes the phone.
 
 It's not an exact replacement for the hardware button (accessibility permissions, a persistent notification, and some volume trade-offs are required — see [Limitations](#important-limitations-android)), but for anyone with a broken Power button it's often enough to get by until a repair or phone replacement.
 
-In technical terms: an Android app that starts a background service and closes immediately; from that point on, **Volume +** no longer raises the volume but handles screen lock and wake.
+In technical terms: an Android app with a simple screen (on/off button, key choice, light/dark theme, English/Italian) that starts a background service; while the feature is on, the chosen key no longer changes the volume but handles screen lock and wake.
 
 ## What the app does (summary)
 
-1. Tap the **Volume Power App** icon once.
-2. A **foreground service** starts (persistent notification) and the activity closes: you don't stay "inside" the app.
-3. After the initial setup, the **Volume +** key no longer raises the volume but:
+1. Open **Volume Power App**: the screen shows a large **on/off** button, the key choice (**Volume +** or **Volume −**) and, if missing, a notice with a button to grant the accessibility permission.
+2. With the feature **on**, a **foreground service** starts (persistent notification, with a **Turn off** button).
+3. After the initial setup, the chosen key no longer changes the volume but:
    - **screen on** → locks the device (like "stand-by" / screen off with lock);
    - **screen off** → tries to turn the screen on (wake lock).
+4. One tap on the on/off button (or **Turn off** in the notification) disables the feature: both volume keys go back to normal.
 
-The **Volume down** button is not modified and continues to lower the volume normally.
+The other volume key is not modified and keeps adjusting the volume normally. The ⚙ icon lets you choose the **theme** (light/dark) and **language** (English/Italian).
 
 > **Note:** If multimedia audio is playing in the background (e.g. music from Spotify, YouTube Music, or a podcast), **wake with Volume + does not work**: Android routes volume keys to the active media session instead of this app.
 
@@ -28,7 +29,7 @@ The app consists of four main components and one helper:
 
 ```
 ┌─────────────────┐
-│   MainActivity  │  Startup: notification permission → start FGS → (if needed) accessibility settings → finish()
+│   MainActivity  │  GUI: on/off, key choice, theme/language → start/stop FGS, accessibility notice
 └────────┬────────┘
          │
          ▼
@@ -59,10 +60,11 @@ Android delivers key events in two different ways depending on screen state:
 
 ### MainActivity
 
-- Transparent activity and `excludeFromRecents`: the user doesn't see it in the task switcher after launch.
+- Main screen: single on/off button, key choice (Volume + / Volume −), notice linking to **Settings → Accessibility** if the service isn't enabled.
 - On Android 13+ requests **Notifications** permission (required for the foreground service).
-- Starts `VolumePowerForegroundService` and exits with `finish()`.
-- If the accessibility service isn't active yet, shows a message and opens **Settings → Accessibility**.
+- Starts or stops `VolumePowerForegroundService` according to the on/off state.
+- Choices (state, key, theme, language) are stored in `PreferencesRepository` (SharedPreferences) and read by the services on every key press: changes apply immediately, no restart needed.
+- Theme and language are app-owned (`AppConfigContext`, `ThemeManager`), independent of system settings, as in the other apps in this repository.
 
 ### VolumePowerForegroundService
 
@@ -156,13 +158,17 @@ VolumePowerApp/
 ├── app/src/main/
 │   ├── AndroidManifest.xml
 │   ├── java/com/volumepower/app/
-│   │   ├── MainActivity.kt
+│   │   ├── MainActivity.kt                    ← GUI: on/off, key choice, accessibility notice
+│   │   ├── SettingsBottomSheet.kt             ← light/dark theme, EN/IT language
+│   │   ├── settings/                          ← PreferencesRepository, AppConfigContext, ThemeManager
 │   │   ├── VolumePowerForegroundService.kt   ← MediaSession + VolumeProvider + silent AudioTrack
 │   │   ├── VolumePowerAccessibilityService.kt ← onKeyEvent when screen is on
 │   │   ├── WakeActivity.kt                    ← transparent activity that turns the panel on
 │   │   ├── ScreenWaker.kt                     ← shared helper (WakeLock + WakeActivity)
 │   │   ├── AccessibilityUtils.kt
 │   │   └── MiuiUtils.kt
+│   ├── res/layout/                            ← activity_main.xml, bottom_sheet_settings.xml
+│   ├── res/values{,-en,-it}/strings.xml       ← English/Italian strings
 │   └── res/xml/accessibility_service_config.xml
 ├── README.md          ← this file (how it works)
 └── GUIDA-UTENTE.md    ← installation and testing
@@ -170,11 +176,8 @@ VolumePowerApp/
 
 ## Disabling the app
 
-1. Settings → **Accessibility** → disable "Volume Power App".
-2. Swipe away the notification and stop the service, or **Settings → Apps → Volume Power App → Force stop**.
-3. Optional: uninstall the app.
-
-After disabling the accessibility service, **Volume +** returns to standard behavior.
+- **Temporarily:** tap the on/off button in the app, or **Turn off** in the notification. The service stops and the volume keys work normally again.
+- **Permanently:** Settings → **Accessibility** → disable "Volume Power App", then (optionally) uninstall the app.
 
 
 ---

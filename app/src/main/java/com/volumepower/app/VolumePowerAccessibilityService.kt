@@ -14,9 +14,11 @@ import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
+import com.volumepower.app.settings.PreferencesRepository
 
 /**
- * Intercetta Volume su quando lo schermo e' acceso/sbloccato: in quel caso
+ * Intercetta il tasto scelto in app (Volume + o Volume −, vedi
+ * [PreferencesRepository.triggerKey]) quando lo schermo e' acceso/sbloccato: in quel caso
  * Android consegna correttamente onKeyEvent al servizio di accessibilita'
  * e possiamo eseguire performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN).
  *
@@ -31,6 +33,12 @@ class VolumePowerAccessibilityService : AccessibilityService() {
     private var lastToggleAtMs = 0L
     private var wakeOverlay: View? = null
     private var windowManager: WindowManager? = null
+    private lateinit var preferences: PreferencesRepository
+
+    override fun onCreate() {
+        super.onCreate()
+        preferences = PreferencesRepository(this)
+    }
 
     override fun onServiceConnected() {
         super.onServiceConnected()
@@ -38,6 +46,15 @@ class VolumePowerAccessibilityService : AccessibilityService() {
             flags = flags or AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS
         }
         Log.d(TAG, "AccessibilityService connected")
+        // Dopo un riavvio Android riattiva da solo questo servizio: ne approfittiamo
+        // per far ripartire anche il servizio in primo piano (risveglio a schermo spento).
+        if (preferences.featureEnabled) {
+            try {
+                VolumePowerForegroundService.start(this)
+            } catch (e: Exception) {
+                Log.w(TAG, "Avvio servizio in primo piano non consentito", e)
+            }
+        }
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
@@ -49,20 +66,21 @@ class VolumePowerAccessibilityService : AccessibilityService() {
     }
 
     override fun onKeyEvent(event: KeyEvent): Boolean {
-        if (event.keyCode != KeyEvent.KEYCODE_VOLUME_UP) {
+        // Funzione disattivata o tasto diverso da quello scelto: comportamento normale.
+        if (!preferences.featureEnabled || event.keyCode != preferences.triggerKey.keyCode) {
             return false
         }
         if (event.action == KeyEvent.ACTION_DOWN) {
-            handleVolumeUpDown()
+            handleTriggerKeyDown()
         }
         // Consuma DOWN e UP per non alterare il volume e per stream coerente (MIUI).
         return true
     }
 
-    private fun handleVolumeUpDown() {
+    private fun handleTriggerKeyDown() {
         val now = System.currentTimeMillis()
         if (now - lastToggleAtMs < DEBOUNCE_MS) return
-        // Il debounce è un filtro temporale: se premi Volume + più volte 
+        // Il debounce è un filtro temporale: se premi il tasto più volte 
         // in rapida successione, l’app esegue una sola azione (blocco o 
         // sveglia), non una per ogni pressione.
         // DEBOUNCE_MS = 400 (ms) significa: ignora una nuova pressione se 
@@ -73,10 +91,10 @@ class VolumePowerAccessibilityService : AccessibilityService() {
 
         val powerManager = getSystemService(POWER_SERVICE) as PowerManager
         if (shouldLockScreen(powerManager)) {
-            Log.d(TAG, "Volume+ -> blocco")
+            Log.d(TAG, "Tasto scelto -> blocco")
             performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN)
         } else {
-            Log.d(TAG, "Volume+ -> sveglia (via AccessibilityService)")
+            Log.d(TAG, "Tasto scelto -> sveglia (via AccessibilityService)")
             wakeScreen()
         }
     }

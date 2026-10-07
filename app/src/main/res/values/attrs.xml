@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="bgPrimary" format="color" />
+    <attr name="bgSecondary" format="color" />
+    <attr name="bgSurface" format="color" />
+    <attr name="textPrimary" format="color" />
+    <attr name="textSecondary" format="color" />
+    <attr name="accentColor" format="color" />
+    <attr name="accentSoft" format="color" />
+    <attr name="trackColor" format="color" />
+    <attr name="powerOnColor" format="color" />
+    <attr name="powerOnGlow" format="color" />
+    <attr name="powerOffColor" format="color" />
+    <attr name="onPowerColor" format="color" />
+    <attr name="warningColor" format="color" />
+    <attr name="warningSoft" format="color" />
+</resources>

@@ -16,17 +16,19 @@ import android.media.AudioTrack
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
-import android.provider.Settings
 import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
 import android.util.Log
 import android.view.KeyEvent
 import androidx.core.app.NotificationCompat
 import androidx.media.VolumeProviderCompat
+import com.volumepower.app.settings.AppConfigContext
+import com.volumepower.app.settings.PreferencesRepository
 
 /**
  * Servizio in primo piano che mantiene il processo attivo e, cosa piu' importante,
- * fornisce il canale di consegna degli eventi Volume+ a schermo SPENTO.
+ * fornisce il canale di consegna degli eventi del tasto scelto (Volume + o Volume −,
+ * vedi [PreferencesRepository.triggerKey]) a schermo SPENTO.
  *
  * Su Xiaomi (MIUI) e Huawei (EMUI) l'AccessibilityService NON riceve onKeyEvent
  * quando lo schermo e' spento: il sistema instrada i tasti volume direttamente
@@ -46,6 +48,7 @@ class VolumePowerForegroundService : Service() {
     private var screenOffWakeLock: PowerManager.WakeLock? = null
     private var mediaSession: MediaSessionCompat? = null
     private var silentTrack: AudioTrack? = null
+    private lateinit var preferences: PreferencesRepository
 
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -63,21 +66,22 @@ class VolumePowerForegroundService : Service() {
         VOLUME_MAX / 2
     ) {
         override fun onAdjustVolume(direction: Int) {
-            when (direction) {
-                AudioManager.ADJUST_RAISE -> {
-                    Log.d(TAG, "VolumeProvider: ADJUST_RAISE -> wake/lock")
-                    handleVolumeUp()
-                }
-                AudioManager.ADJUST_LOWER -> {
-                    Log.d(TAG, "VolumeProvider: ADJUST_LOWER -> system volume down")
-                    val am = getSystemService(AUDIO_SERVICE) as AudioManager
-                    am.adjustStreamVolume(
-                        AudioManager.STREAM_MUSIC,
-                        AudioManager.ADJUST_LOWER,
-                        AudioManager.FLAG_SHOW_UI
-                    )
-                }
+            if (direction != AudioManager.ADJUST_RAISE && direction != AudioManager.ADJUST_LOWER) {
                 // ADJUST_SAME / 0: nessuna azione.
+                return
+            }
+            if (direction == preferences.triggerKey.adjustDirection) {
+                Log.d(TAG, "VolumeProvider: tasto scelto ($direction) -> wake/lock")
+                handleTriggerKey()
+            } else {
+                // L'altro tasto mantiene la sua funzione: regola il volume di sistema.
+                Log.d(TAG, "VolumeProvider: altro tasto ($direction) -> volume di sistema")
+                val am = getSystemService(AUDIO_SERVICE) as AudioManager
+                am.adjustStreamVolume(
+                    AudioManager.STREAM_MUSIC,
+                    direction,
+                    AudioManager.FLAG_SHOW_UI
+                )
             }
         }
     }
@@ -86,6 +90,7 @@ class VolumePowerForegroundService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        preferences = PreferencesRepository(this)
         registerScreenReceiver()
         setupMediaSession()
     }
@@ -94,8 +99,18 @@ class VolumePowerForegroundService : Service() {
     // START_STICKY è una costante di Service (Android). Dice al sistema: se il servizio 
     // viene terminato per mancanza di memoria, può essere riavviato con un Intent nullo, 
     // finché c’è ancora qualcosa che lo richiede (qui l’avvio da MainActivity).
+    // Ogni start ricostruisce la notifica, cosi' riflette tasto e lingua correnti.
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // startForeground va chiamato comunque entro pochi secondi da startForegroundService().
         startForeground(NOTIFICATION_ID, buildNotification())
+        if (intent?.action == ACTION_DISABLE) {
+            // Pulsante "Disattiva" della notifica: stesso effetto del pulsante in app.
+            preferences.featureEnabled = false
+        }
+        if (!preferences.featureEnabled) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
         return START_STICKY
     }
 
@@ -116,7 +131,7 @@ class VolumePowerForegroundService : Service() {
         super.onDestroy()
     }
 
-    private fun handleVolumeUp() {
+    private fun handleTriggerKey() {
         val pm = getSystemService(POWER_SERVICE) as PowerManager
         if (pm.isInteractive) {
             // Lo schermo e' acceso e sbloccato: l'AccessibilityService
@@ -165,10 +180,10 @@ class VolumePowerForegroundService : Service() {
                     val event = extractKeyEvent(mediaButtonIntent)
                     if (event != null &&
                         event.action == KeyEvent.ACTION_DOWN &&
-                        event.keyCode == KeyEvent.KEYCODE_VOLUME_UP
+                        event.keyCode == preferences.triggerKey.keyCode
                     ) {
-                        Log.d(TAG, "MediaSession.onMediaButtonEvent: VOLUME_UP")
-                        handleVolumeUp()
+                        Log.d(TAG, "MediaSession.onMediaButtonEvent: ${event.keyCode}")
+                        handleTriggerKey()
                         return true
                     }
                     return super.onMediaButtonEvent(mediaButtonIntent)
@@ -310,49 +325,58 @@ class VolumePowerForegroundService : Service() {
     }
 
     private fun buildNotification(): Notification {
-        createChannelIfNeeded()
-        val settingsIntent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK
-        }
-        val pendingIntent = PendingIntent.getActivity(
+        // Context con la lingua scelta in app (non quella di sistema).
+        val localized = AppConfigContext.wrap(this, preferences)
+        createChannelIfNeeded(localized)
+        val openAppIntent = PendingIntent.getActivity(
             this,
             0,
-            settingsIntent,
+            Intent(this, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            },
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
+        val disableIntent = PendingIntent.getService(
+            this,
+            1,
+            Intent(this, VolumePowerForegroundService::class.java).setAction(ACTION_DISABLE),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val keyLabel = localized.getString(preferences.triggerKey.labelRes)
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("Volume Power App attivo")
-            .setContentText(
-                "Volume su --> blocca/sveglia schermo. Tocca per aprire le impostazioni di accessibilità."
-            )
-            .setContentIntent(pendingIntent)
+            .setContentTitle(localized.getString(R.string.notification_title))
+            .setContentText(localized.getString(R.string.notification_text_format, keyLabel))
+            .setContentIntent(openAppIntent)
+            .addAction(0, localized.getString(R.string.notification_action_disable), disableIntent)
             .setOngoing(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .build()
     }
 
-    private fun createChannelIfNeeded() {
+    private fun createChannelIfNeeded(localized: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = getSystemService(NotificationManager::class.java) ?: return
+        // Ricreare il canale con lo stesso id aggiorna solo nome/descrizione (cambio lingua).
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Servizio Volume Power App",
+            localized.getString(R.string.notification_channel_name),
             NotificationManager.IMPORTANCE_LOW
         ).apply {
-            description = "Mantiene attiva la rimappatura del tasto volume"
+            description = localized.getString(R.string.notification_channel_desc)
         }
         manager.createNotificationChannel(channel)
     }
 
 
-    // È il punto d’ingresso per avviare il servizio da fuori, senza creare un’istanza manualmente. Lo chiama MainActivity
+    // È il punto d’ingresso per avviare/fermare il servizio da fuori, senza creare un’istanza manualmente. Lo chiama MainActivity
     companion object {
         private const val TAG = "VolumePowerApp"
         private const val CHANNEL_ID = "volume_power_service"
         private const val NOTIFICATION_ID = 1
         private const val SCREEN_OFF_WAKE_LOCK_MS = 30 * 60 * 1000L
         private const val VOLUME_MAX = 100
+        private const val ACTION_DISABLE = "com.volumepower.app.action.DISABLE"
 
         fun start(context: Context) {
             val intent = Intent(context, VolumePowerForegroundService::class.java)
@@ -361,6 +385,10 @@ class VolumePowerForegroundService : Service() {
             } else {
                 context.startService(intent)
             }
+        }
+
+        fun stop(context: Context) {
+            context.stopService(Intent(context, VolumePowerForegroundService::class.java))
         }
     }
 }

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Volume Power App</string>
+    <string name="tagline">Use a volume key as the power button</string>
+
+    <string name="power_state_on">Active</string>
+    <string name="power_state_off">Off</string>
+    <string name="power_button_turn_off">Turn off the feature</string>
+    <string name="power_button_turn_on">Turn on the feature</string>
+    <string name="status_on_format">Press %1$s to lock or wake the screen</string>
+    <string name="status_off">Volume keys work normally. Tap the button to activate.</string>
+
+    <string name="trigger_label">Key to use as power button</string>
+    <string name="trigger_volume_up">Volume +</string>
+    <string name="trigger_volume_down">Volume -</string>
+    <string name="trigger_hint_format">%1$s keeps adjusting the volume as usual.</string>
+
+    <string name="accessibility_title">Permission required</string>
+    <string name="accessibility_body">To read the volume keys, Android requires you to enable “Volume Power App” in the Accessibility settings (Installed apps / Downloaded services).</string>
+    <string name="accessibility_button">Open Accessibility settings</string>
+    <string name="accessibility_toast">Enable “Volume Power App” in the list, then come back here</string>
+
+    <string name="note_media">While music, videos or podcasts are playing in the background, waking the screen with the volume key may not work: Android sends the keys to the media player.</string>
+
+    <string name="settings">Settings</string>
+    <string name="theme">Theme</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="language">Language</string>
+    <string name="language_english">English</string>
+    <string name="language_italian">Italiano</string>
+
+    <string name="notification_channel_name">Volume Power App service</string>
+    <string name="notification_channel_desc">Keeps the volume key remapping active</string>
+    <string name="notification_title">Volume Power App active</string>
+    <string name="notification_text_format">%1$s: lock / wake the screen</string>
+    <string name="notification_action_disable">Turn off</string>
+
+    <string name="accessibility_service_label">Volume Power App</string>
+    <string name="accessibility_service_description">Intercepts the chosen volume key (Volume + or Volume -) to lock or wake the screen instead of changing the volume. Required because Android does not let regular apps read hardware keys without an accessibility service.</string>
+</resources>

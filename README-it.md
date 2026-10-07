@@ -2,22 +2,23 @@
 
 **Il pulsante di accensione del tuo telefono si è rotto?** Succede più spesso di quanto si pensi: dopo anni di utilizzo, una caduta o semplice usura, il tasto Power può smettere di rispondere. La riparazione in assistenza costa spesso quanto un telefono usato, nel frattempo resti con un dispositivo ancora perfettamente utilizzabile ma senza un modo comodo per bloccare lo schermo o risvegliarlo.
 
-**Volume Power App** propone una soluzione software: rimappa il tasto **Volume su** in modo che faccia il lavoro del Power:
+**Volume Power App** propone una soluzione software: rimappa il tasto **Volume su** oppure **Volume giù** (lo scegli tu dall’app) in modo che faccia il lavoro del Power:
 - Schermo acceso --> blocca il telefono; 
 - Schermo spento --> risveglia il telefono. 
 Non è un sostituto identico al tasto hardware (servono permessi di accessibilità, una notifica persistente e qualche compromesso sul volume, vedi [Limitazioni](#limitazioni-importanti-android)), ma per chi ha il Power fuori uso è spesso sufficiente per andare avanti fino alla riparazione o al cambio telefono.
 
-In sintesi tecnica: applicazione Android che avvia un servizio in background e si chiude subito; da quel momento **Volume +** non alza più il volume ma gestisce blocco e sveglia dello schermo.
+In sintesi tecnica: applicazione Android con una schermata semplice (pulsante on/off, scelta del tasto, tema chiaro/scuro, italiano/inglese) che avvia un servizio in background; finché la funzione è attiva, il tasto scelto non cambia più il volume ma gestisce blocco e sveglia dello schermo.
 
 ## Cosa fa l’app (in sintesi)
 
-1. Tocchi l’icona **Volume Power App** una volta.
-2. Parte un **servizio in primo piano** (notifica persistente) e l’activity si chiude: non resti “dentro” l’app.
-3. Dopo la prima configurazione, il tasto **Volume +** non alza più il volume ma:
+1. Apri **Volume Power App**: la schermata mostra un grande pulsante **on/off**, la scelta del tasto (**Volume +** o **Volume −**) e, se manca, un avviso con il pulsante per concedere il permesso di accessibilità.
+2. Con la funzione **attiva** parte un **servizio in primo piano** (notifica persistente, con il pulsante **Disattiva**).
+3. Dopo la prima configurazione, il tasto scelto non cambia più il volume ma:
    - **schermo acceso** → blocca il dispositivo (come “stand-by” / schermo spento con blocco);
    - **schermo spento** → prova ad accendere lo schermo (wake lock).
+4. Un tocco sul pulsante on/off (o su **Disattiva** nella notifica) spegne la funzione: entrambi i tasti volume tornano normali.
 
-Il pulsante **Volume giù** non viene modificato e continua ad abbassare il volume normalmente.
+L’altro tasto volume non viene modificato e continua a regolare il volume normalmente. Dall’icona ⚙ si scelgono **tema** (chiaro/scuro) e **lingua** (italiano/inglese).
 
 > **Nota:** se è in riproduzione un audio multimediale in background (es. musica da Spotify, YouTube Music o un podcast), **il risveglio con Volume + non funziona**: Android instrada i tasti volume alla sessione multimediale attiva invece che a questa app.
 
@@ -27,7 +28,7 @@ L’app è composta da quattro componenti principali e un helper:
 
 ```
 ┌─────────────────┐
-│   MainActivity  │  Avvio: permessi notifica → avvia FGS → (se serve) impostazioni accessibilità → finish()
+│   MainActivity  │  GUI: on/off, scelta tasto, tema/lingua → avvia/ferma FGS, avviso accessibilità
 └────────┬────────┘
          │
          ▼
@@ -58,10 +59,11 @@ Android consegna gli eventi tasto in due modi diversi a seconda dello stato dell
 
 ### MainActivity
 
-- Activity trasparente e `excludeFromRecents`: l’utente non la vede nel multitasking dopo l’avvio.
+- Schermata principale: pulsante unico on/off, scelta del tasto (Volume + / Volume −), avviso con collegamento a **Impostazioni → Accessibilità** se il servizio non è attivo.
 - Su Android 13+ chiede il permesso **Notifiche** (necessario per il servizio in primo piano).
-- Avvia `VolumePowerForegroundService` e termina con `finish()`.
-- Se il servizio di accessibilità non è ancora attivo, mostra un messaggio e apre **Impostazioni → Accessibilità**.
+- Avvia o ferma `VolumePowerForegroundService` in base allo stato on/off.
+- Le scelte (stato, tasto, tema, lingua) sono salvate in `PreferencesRepository` (SharedPreferences) e lette dai servizi a ogni pressione: un cambio vale subito, senza riavvii.
+- Tema e lingua sono gestiti dall’app (`AppConfigContext`, `ThemeManager`), indipendenti dalle impostazioni di sistema, come nelle altre app del repository.
 
 ### VolumePowerForegroundService
 
@@ -155,13 +157,17 @@ VolumePowerApp/
 ├── app/src/main/
 │   ├── AndroidManifest.xml
 │   ├── java/com/volumepower/app/
-│   │   ├── MainActivity.kt
+│   │   ├── MainActivity.kt                    ← GUI: on/off, scelta tasto, avviso accessibilità
+│   │   ├── SettingsBottomSheet.kt             ← tema chiaro/scuro, lingua IT/EN
+│   │   ├── settings/                          ← PreferencesRepository, AppConfigContext, ThemeManager
 │   │   ├── VolumePowerForegroundService.kt   ← MediaSession + VolumeProvider + AudioTrack silenzioso
 │   │   ├── VolumePowerAccessibilityService.kt ← onKeyEvent a schermo acceso
 │   │   ├── WakeActivity.kt                    ← activity trasparente che accende il pannello
 │   │   ├── ScreenWaker.kt                     ← helper condiviso (WakeLock + WakeActivity)
 │   │   ├── AccessibilityUtils.kt
 │   │   └── MiuiUtils.kt
+│   ├── res/layout/                            ← activity_main.xml, bottom_sheet_settings.xml
+│   ├── res/values{,-en,-it}/strings.xml       ← stringhe inglese/italiano
 │   └── res/xml/accessibility_service_config.xml
 ├── README.md          ← questo file (funzionamento)
 └── GUIDA.md           ← installazione e test
@@ -169,11 +175,8 @@ VolumePowerApp/
 
 ## Disattivare l’app
 
-1. Impostazioni → **Accessibilità** → disattiva «Volume Power App».
-2. Trascina via la notifica e ferma il servizio, oppure **Impostazioni → App → Volume Power App → Arresta forzatamente**.
-3. Opzionale: disinstalla l’app.
-
-Dopo la disattivazione del servizio di accessibilità, **Volume +** torna al comportamento standard.
+- **Temporaneamente:** tocca il pulsante on/off nell’app, oppure **Disattiva** nella notifica. Il servizio si ferma e i tasti volume tornano normali.
+- **Definitivamente:** Impostazioni → **Accessibilità** → disattiva «Volume Power App», poi (opzionale) disinstalla l’app.
 
 
 ---

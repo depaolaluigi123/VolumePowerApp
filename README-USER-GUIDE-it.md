@@ -78,7 +78,7 @@ L’app **non funziona** solo aprendo l’icona: serve abilitare il servizio di 
 ### Passo 1 – Avvia l’app
 
 1. Tocca **Volume Power App** nel drawer.
-2. L’app si apre e si chiude in un attimo (comportamento normale).
+2. Si apre la schermata principale: il pulsante on/off è già **Attivo** e il tasto predefinito è **Volume +** (puoi scegliere **Volume −** nel riquadro «Tasto da usare come accensione»).
 3. Compare una **notifica persistente** «Volume Power App attivo».
 
 ### Passo 2 – Permesso notifiche (Android 13+)
@@ -87,11 +87,11 @@ Se richiesto, consenti le **notifiche** per l’app.
 
 ### Passo 3 – Abilita accessibilità
 
-1. Si aprono le **Impostazioni di accessibilità** (oppure vai manualmente: **Impostazioni → Accessibilità**).
-2. Cerca **Volume Power App – tasto volume** (o «Volume Power App»).
-3. Attivalo e conferma l’avviso di sicurezza di Android.
+1. Nella schermata dell’app tocca **Apri impostazioni Accessibilità** nel riquadro «Permesso necessario» (oppure vai manualmente: **Impostazioni → Accessibilità**).
+2. Cerca **Volume Power App**.
+3. Attivalo, conferma l’avviso di sicurezza di Android e torna nell’app: il riquadro di avviso sparisce.
 
-Senza questo passaggio il tasto Volume su **continuerà ad alzare il volume**.
+Senza questo passaggio, a schermo acceso il tasto scelto **continuerà a regolare il volume**.
 
 ### Passo 4 – Ottimizzazione batteria (consigliato)
 

@@ -78,7 +78,7 @@ The app **does not work** by simply opening the icon: you must enable the access
 ### Step 1 – Launch the app
 
 1. Tap **Volume Power App** in the app drawer.
-2. The app opens and closes immediately (normal behavior).
+2. The main screen opens: the on/off button is already **Active** and the default key is **Volume +** (you can pick **Volume −** in the “Key to use as power button” box).
 3. A **persistent notification** appears: “Volume Power App active”.
 
 ### Step 2 – Notification permission (Android 13+)
@@ -87,11 +87,11 @@ If prompted, allow **notifications** for the app.
 
 ### Step 3 – Enable accessibility
 
-1. **Accessibility settings** open automatically (or go manually: **Settings → Accessibility**).
-2. Find **Volume Power App – volume key** (or “Volume Power App”).
-3. Turn it on and confirm Android’s security warning.
+1. In the app, tap **Open Accessibility settings** in the “Permission required” box (or go manually: **Settings → Accessibility**).
+2. Find **Volume Power App**.
+3. Turn it on, confirm Android’s security warning and go back to the app: the notice disappears.
 
-Without this step, the Volume up key **will continue to raise the volume**.
+Without this step, with the screen on the chosen key **will keep adjusting the volume**.
 
 ### Step 4 – Battery optimization (recommended)
 

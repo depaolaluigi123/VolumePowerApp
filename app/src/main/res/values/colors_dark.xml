@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Colori tema scuro — usati da Theme.VolumePowerApp.Dark -->
+<resources>
+    <color name="dark_bg_primary">#0C1218</color>
+    <color name="dark_bg_secondary">#141D25</color>
+    <color name="dark_bg_surface">#1A2530</color>
+    <color name="dark_text_primary">#E7EFF5</color>
+    <color name="dark_text_secondary">#97A8B6</color>
+    <color name="dark_accent">#3DB8E8</color>
+    <color name="dark_accent_soft">#173445</color>
+    <color name="dark_track">#2A3845</color>
+    <color name="dark_power_on">#3DB8E8</color>
+    <color name="dark_power_on_glow">#333DB8E8</color>
+    <color name="dark_power_off">#2A3845</color>
+    <color name="dark_on_power">#0C1218</color>
+    <color name="dark_warning">#FFB74D</color>
+    <color name="dark_warning_soft">#2E2618</color>
+    <color name="dark_status_bar">#0C1218</color>
+    <color name="dark_nav_bar">#0C1218</color>
+</resources>

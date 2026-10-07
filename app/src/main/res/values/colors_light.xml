@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Colori tema chiaro — usati da Theme.VolumePowerApp.Light -->
+<resources>
+    <color name="light_bg_primary">#F3F6F9</color>
+    <color name="light_bg_secondary">#E3EAF0</color>
+    <color name="light_bg_surface">#FFFFFF</color>
+    <color name="light_text_primary">#121C24</color>
+    <color name="light_text_secondary">#4B5C6A</color>
+    <color name="light_accent">#1287B8</color>
+    <color name="light_accent_soft">#D5ECF6</color>
+    <color name="light_track">#C9D5DE</color>
+    <color name="light_power_on">#1287B8</color>
+    <color name="light_power_on_glow">#261287B8</color>
+    <color name="light_power_off">#D7E0E7</color>
+    <color name="light_on_power">#FFFFFF</color>
+    <color name="light_warning">#B45309</color>
+    <color name="light_warning_soft">#FCEFD9</color>
+    <color name="light_status_bar">#F3F6F9</color>
+    <color name="light_nav_bar">#F3F6F9</color>
+</resources>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Volume Power App</string>
+    <string name="tagline">Usa un tasto volume come tasto di accensione</string>
+
+    <string name="power_state_on">Attivo</string>
+    <string name="power_state_off">Disattivato</string>
+    <string name="power_button_turn_off">Disattiva la funzione</string>
+    <string name="power_button_turn_on">Attiva la funzione</string>
+    <string name="status_on_format">Premi %1$s per bloccare o risvegliare lo schermo</string>
+    <string name="status_off">I tasti volume funzionano normalmente. Tocca il pulsante per attivare.</string>
+
+    <string name="trigger_label">Tasto da usare come accensione</string>
+    <string name="trigger_volume_up">Volume +</string>
+    <string name="trigger_volume_down">Volume -</string>
+    <string name="trigger_hint_format">%1$s continua a regolare il volume come sempre.</string>
+
+    <string name="accessibility_title">Permesso necessario</string>
+    <string name="accessibility_body">Per leggere i tasti volume Android richiede di attivare “Volume Power App” nelle impostazioni di Accessibilità (App installate / Servizi scaricati).</string>
+    <string name="accessibility_button">Apri impostazioni Accessibilità</string>
+    <string name="accessibility_toast">Attiva “Volume Power App” nell\'elenco, poi torna qui</string>
+
+    <string name="note_media">Se in sottofondo stai ascoltando musica, video o podcast, il risveglio con il tasto volume potrebbe non funzionare: Android invia i tasti al lettore multimediale.</string>
+
+    <string name="settings">Impostazioni</string>
+    <string name="theme">Tema</string>
+    <string name="theme_light">Chiaro</string>
+    <string name="theme_dark">Scuro</string>
+    <string name="language">Lingua</string>
+    <string name="language_english">English</string>
+    <string name="language_italian">Italiano</string>
+
+    <string name="notification_channel_name">Servizio Volume Power App</string>
+    <string name="notification_channel_desc">Mantiene attiva la rimappatura del tasto volume</string>
+    <string name="notification_title">Volume Power App attivo</string>
+    <string name="notification_text_format">%1$s: blocca / sveglia lo schermo</string>
+    <string name="notification_action_disable">Disattiva</string>
+
+    <string name="accessibility_service_label">Volume Power App</string>
+    <string name="accessibility_service_description">Intercetta il tasto volume scelto (Volume + o Volume -) per bloccare lo schermo o svegliarlo, invece di cambiare il volume. Richiesto perché Android non consente alle app normali di leggere i tasti hardware senza il servizio di accessibilità.</string>
+</resources>

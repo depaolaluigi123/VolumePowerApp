@@ -1,10 +1,77 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.VolumePowerApp" parent="Theme.AppCompat.DayNight.NoActionBar">
-        <item name="android:windowBackground">@android:color/transparent</item>
+    <!-- Temi dell'app: non DayNight, non legati alla dark mode di sistema -->
+    <style name="Theme.VolumePowerApp" parent="Theme.VolumePowerApp.Dark" />
+
+    <style name="Theme.VolumePowerApp.Light" parent="Theme.Material3.Light.NoActionBar">
+        <item name="bgPrimary">@color/light_bg_primary</item>
+        <item name="bgSecondary">@color/light_bg_secondary</item>
+        <item name="bgSurface">@color/light_bg_surface</item>
+        <item name="textPrimary">@color/light_text_primary</item>
+        <item name="textSecondary">@color/light_text_secondary</item>
+        <item name="accentColor">@color/light_accent</item>
+        <item name="accentSoft">@color/light_accent_soft</item>
+        <item name="trackColor">@color/light_track</item>
+        <item name="powerOnColor">@color/light_power_on</item>
+        <item name="powerOnGlow">@color/light_power_on_glow</item>
+        <item name="powerOffColor">@color/light_power_off</item>
+        <item name="onPowerColor">@color/light_on_power</item>
+        <item name="warningColor">@color/light_warning</item>
+        <item name="warningSoft">@color/light_warning_soft</item>
+
+        <item name="colorPrimary">@color/light_accent</item>
+        <item name="colorOnPrimary">@color/light_on_power</item>
+        <item name="colorSecondaryContainer">@color/light_accent_soft</item>
+        <item name="colorOnSecondaryContainer">@color/light_text_primary</item>
+        <item name="android:colorBackground">@color/light_bg_primary</item>
+        <item name="colorSurface">@color/light_bg_surface</item>
+        <item name="colorOnSurface">@color/light_text_primary</item>
+        <item name="colorOutline">@color/light_track</item>
+        <item name="android:statusBarColor">@color/light_status_bar</item>
+        <item name="android:navigationBarColor">@color/light_nav_bar</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowBackground">@color/light_bg_primary</item>
     </style>
 
-    <style name="Theme.VolumePowerApp.Transparent" parent="Theme.VolumePowerApp">
+    <style name="Theme.VolumePowerApp.Dark" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="bgPrimary">@color/dark_bg_primary</item>
+        <item name="bgSecondary">@color/dark_bg_secondary</item>
+        <item name="bgSurface">@color/dark_bg_surface</item>
+        <item name="textPrimary">@color/dark_text_primary</item>
+        <item name="textSecondary">@color/dark_text_secondary</item>
+        <item name="accentColor">@color/dark_accent</item>
+        <item name="accentSoft">@color/dark_accent_soft</item>
+        <item name="trackColor">@color/dark_track</item>
+        <item name="powerOnColor">@color/dark_power_on</item>
+        <item name="powerOnGlow">@color/dark_power_on_glow</item>
+        <item name="powerOffColor">@color/dark_power_off</item>
+        <item name="onPowerColor">@color/dark_on_power</item>
+        <item name="warningColor">@color/dark_warning</item>
+        <item name="warningSoft">@color/dark_warning_soft</item>
+
+        <item name="colorPrimary">@color/dark_accent</item>
+        <item name="colorOnPrimary">@color/dark_on_power</item>
+        <item name="colorSecondaryContainer">@color/dark_accent_soft</item>
+        <item name="colorOnSecondaryContainer">@color/dark_text_primary</item>
+        <item name="android:colorBackground">@color/dark_bg_primary</item>
+        <item name="colorSurface">@color/dark_bg_surface</item>
+        <item name="colorOnSurface">@color/dark_text_primary</item>
+        <item name="colorOutline">@color/dark_track</item>
+        <item name="android:statusBarColor">@color/dark_status_bar</item>
+        <item name="android:navigationBarColor">@color/dark_nav_bar</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">@color/dark_bg_primary</item>
+    </style>
+
+    <!-- Pulsanti a scelta singola (tasto, tema, lingua): selezione ben visibile in entrambi i temi -->
+    <style name="Widget.VolumePowerApp.ToggleButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="backgroundTint">@color/toggle_button_bg</item>
+        <item name="android:textColor">@color/toggle_button_text</item>
+        <item name="strokeColor">?attr/accentColor</item>
+    </style>
+
+    <!-- Activity invisibile usata solo per accendere lo schermo (WakeActivity) -->
+    <style name="Theme.VolumePowerApp.Transparent" parent="Theme.AppCompat.NoActionBar">
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowNoTitle">true</item>
