@@ -1,73 +1,12 @@
 # Guida: installazione e test di Volume Power App
 
-## Prerequisiti sul PC
+## Installazione
 
-1. **Android Studio** (consigliato) *oppure* SDK Android + JDK 17 da riga di comando.
-2. **JDK 17** (richiesto da Gradle 8 e AGP 8.2).
-3. Cavo USB o connessione wireless debugging per il telefono.
-
-### Scaricare il repository
-
-Clona il progetto da GitHub:
-
-```bash
-git clone https://github.com/depaolaluigi123/Volume-Power-App.git
-cd Volume-Power-App
-```
-
-In alternativa, scarica lo ZIP da [Releases](https://github.com/depaolaluigi123/Volume-Power-App/releases) ed estrailo.
-
-### Aprire il progetto in Android Studio
-
-1. Avvia Android Studio → **Open** → cartella `Volume-Power-App`.
-2. Attendi la sincronizzazione Gradle (download dipendenze al primo avvio).
-3. Collega il telefono con **Debug USB** attivo (vedi sotto).
-
-### Compilare da terminale (opzionale)
-
-Dalla root del progetto, con `ANDROID_HOME` configurato:
-
-```bash
-cd Volume-Power-App
-./gradlew assembleDebug
-```
-
-L’APK si trova in:
-
-`app/build/outputs/apk/debug/app-debug.apk`
-
-> Se manca lo script `gradlew`, genera il wrapper da Android Studio (**File → Sync Project with Gradle Files**) oppure con `gradle wrapper` se hai Gradle installato globalmente.
-
----
-
-## Preparare il telefono
-
-### 1. Opzioni sviluppatore e debug USB
-
-1. **Impostazioni → Info telefono** → tocca **Numero build** 7 volte.
-2. **Impostazioni → Opzioni sviluppatore**:
-   - attiva **Debug USB**;
-   - (opzionale) **Installa via USB** / **USB debugging (Security settings)** su alcuni marchi.
-
-### 2. Installazione da Android Studio
-
-1. Seleziona il dispositivo nella barra in alto.
-2. Clic **Run** (triangolo verde) oppure **Shift+F10**.
-3. Accetta l’installazione sul telefono se richiesto.
-
-### 3. Installazione manuale dell’APK
-
-```bash
-adb install -r app/build/outputs/apk/debug/app-debug.apk
-```
-
-`-r` reinstalla mantenendo i dati (se già presente).
-
-Per disinstallare:
-
-```bash
-adb uninstall com.volumepower.app
-```
+1. Sul telefono apri la pagina [Releases](https://github.com/depaolaluigi123/VolumePowerApp/releases) e scegli l’**ultima release**.
+2. Scarica il file `Volume-Power-App-vX.Y.apk` direttamente sul telefono (oppure scaricalo da PC e trasferiscilo sul telefono).
+3. Apri il file scaricato.
+4. Se Android lo chiede, consenti l’installazione di app da **origini sconosciute** per il browser o il gestore file.
+5. Tocca **Installa**, poi **Apri**.
 
 ---
 
