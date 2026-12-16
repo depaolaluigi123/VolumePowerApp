@@ -1,6 +1,12 @@
-# Volume Power App
+<p align="center">
+  <img src="readme-images/icon.png" width="128" height="128" alt="Icona Volume Power App">
+</p>
 
-**Il pulsante di accensione del tuo telefono si è rotto?** Succede più spesso di quanto si pensi: dopo anni di utilizzo, una caduta o semplice usura, il tasto Power può smettere di rispondere. La riparazione in assistenza costa spesso quanto un telefono usato, nel frattempo resti con un dispositivo ancora perfettamente utilizzabile ma senza un modo comodo per bloccare lo schermo o risvegliarlo.
+<h1 align="center">Volume Power App</h1>
+
+<p align="center">
+  <b>Il pulsante di accensione del tuo telefono si è rotto?</b> Succede più spesso di quanto si pensi: dopo anni di utilizzo, una caduta o semplice usura, il tasto Power può smettere di rispondere. La riparazione in assistenza costa spesso quanto un telefono usato, nel frattempo resti con un dispositivo ancora perfettamente utilizzabile ma senza un modo comodo per bloccare lo schermo o risvegliarlo.
+</p>
 
 **Volume Power App** propone una soluzione software: rimappa il tasto **Volume su** oppure **Volume giù** (lo scegli tu dall’app) in modo che faccia il lavoro del Power:
 - Schermo acceso --> blocca il telefono; 
@@ -8,6 +14,19 @@
 Non è un sostituto identico al tasto hardware (servono permessi di accessibilità, una notifica persistente e qualche compromesso sul volume, vedi [Limitazioni](#limitazioni-importanti-android)), ma per chi ha il Power fuori uso è spesso sufficiente per andare avanti fino alla riparazione o al cambio telefono.
 
 In sintesi tecnica: applicazione Android con una schermata semplice (pulsante on/off, scelta del tasto, tema chiaro/scuro, italiano/inglese) che avvia un servizio in background; finché la funzione è attiva, il tasto scelto non cambia più il volume ma gestisce blocco e sveglia dello schermo.
+
+## Schermate
+
+<div align="center">
+
+| | |
+|---|---|
+| [<img src="readme-images/main-off.png" width="320" alt="Schermata principale (spento)">](readme-images/main-off.png) | [<img src="readme-images/active.png" width="320" alt="Funzione attiva">](readme-images/active.png) |
+| Schermata principale: funzione spenta | Funzione attiva con Volume + selezionato |
+| [<img src="readme-images/settings.png" width="320" alt="Impostazioni">](readme-images/settings.png) | [<img src="readme-images/notification.png" width="320" alt="Notifica">](readme-images/notification.png) |
+| Impostazioni: tema e lingua | Notifica persistente con Disattiva |
+
+</div>
 
 ## Cosa fa l’app (in sintesi)
 

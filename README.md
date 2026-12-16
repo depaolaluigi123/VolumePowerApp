@@ -1,6 +1,12 @@
-# Volume Power App
+<p align="center">
+  <img src="readme-images/icon.png" width="128" height="128" alt="Volume Power App icon">
+</p>
 
-**Is your phone's power button broken?** It happens more often than you might think: after years of use, a drop, or simple wear, the Power key can stop responding. A repair at a service center often costs as much as a used phone, and in the meantime you're left with a device that's still perfectly usable but with no convenient way to lock the screen or wake it up.
+<h1 align="center">Volume Power App</h1>
+
+<p align="center">
+  <b>Is your phone's power button broken?</b> It happens more often than you might think: after years of use, a drop, or simple wear, the Power key can stop responding. A repair at a service center often costs as much as a used phone, and in the meantime you're left with a device that's still perfectly usable but with no convenient way to lock the screen or wake it up.
+</p>
 
 **Volume Power App** offers a software solution: it remaps the **Volume up** or **Volume down** key (you choose in the app) so it does the Power button's job:
 - Screen on → locks the phone;
@@ -9,6 +15,19 @@
 It's not an exact replacement for the hardware button (accessibility permissions, a persistent notification, and some volume trade-offs are required — see [Limitations](#important-limitations-android)), but for anyone with a broken Power button it's often enough to get by until a repair or phone replacement.
 
 In technical terms: an Android app with a simple screen (on/off button, key choice, light/dark theme, English/Italian) that starts a background service; while the feature is on, the chosen key no longer changes the volume but handles screen lock and wake.
+
+## Screenshots
+
+<div align="center">
+
+| | |
+|---|---|
+| [<img src="readme-images/main-off.png" width="320" alt="Main screen (off)">](readme-images/main-off.png) | [<img src="readme-images/active.png" width="320" alt="Feature active">](readme-images/active.png) |
+| Main screen: feature off | Feature active with Volume + selected |
+| [<img src="readme-images/settings.png" width="320" alt="Settings">](readme-images/settings.png) | [<img src="readme-images/notification.png" width="320" alt="Notification">](readme-images/notification.png) |
+| Settings: theme and language | Persistent notification with Turn off |
+
+</div>
 
 ## What the app does (summary)
 
